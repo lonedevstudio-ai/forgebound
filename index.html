@@ -3801,9 +3801,8 @@ var vrIntroGlow=null,vrIntroGlowMat=null,vrIntroEmbers=null,vrIntroEmberMat=null
 function fade01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 function drawVrIntroCanvas(cv){
   var c=cv.getContext('2d');
-  var bg=c.createRadialGradient(512,260,40,512,300,760);
-  bg.addColorStop(0,'#1a1108');bg.addColorStop(0.55,'#0a0603');bg.addColorStop(1,'#000000');
-  c.fillStyle=bg;c.fillRect(0,0,1024,640);
+  /* Transparent canvas: the scene supplies the black background. */
+  c.clearRect(0,0,1024,640);
   var gl=c.createRadialGradient(512,232,10,512,232,320);
   gl.addColorStop(0,'rgba(255,130,30,0.30)');gl.addColorStop(1,'rgba(255,130,30,0)');
   c.fillStyle=gl;c.fillRect(0,0,1024,640);
@@ -3849,11 +3848,9 @@ function buildVrIntro(){
   var cv=document.createElement('canvas');cv.width=1024;cv.height=640;
   drawVrIntroCanvas(cv);
   var tex=new THREE.CanvasTexture(cv);if(THREE.sRGBEncoding!==undefined)tex.encoding=THREE.sRGBEncoding;
-  vrIntroMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0});
+  vrIntroMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,fog:false});
   vrIntroPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.5),vrIntroMat);
   vrIntroPlane.position.set(0,1.5,-2.6);
-  var back=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({color:0x000000}));
-  back.position.set(0,1.55,-2.8);
   /* the breathing glow: one soft radial sprite behind the emblem whose
      opacity pulses for the whole ident — the "it is playing" cue */
   var gcv=document.createElement('canvas');gcv.width=256;gcv.height=256;
@@ -3861,7 +3858,7 @@ function buildVrIntro(){
   gg.addColorStop(0,'rgba(255,150,50,0.85)');gg.addColorStop(0.5,'rgba(255,110,25,0.28)');gg.addColorStop(1,'rgba(255,110,25,0)');
   gc2.fillStyle=gg;gc2.fillRect(0,0,256,256);
   var gtex=new THREE.CanvasTexture(gcv);if(THREE.sRGBEncoding!==undefined)gtex.encoding=THREE.sRGBEncoding;
-  vrIntroGlowMat=new THREE.MeshBasicMaterial({map:gtex,transparent:true,opacity:0,depthWrite:false});
+  vrIntroGlowMat=new THREE.MeshBasicMaterial({map:gtex,transparent:true,opacity:0,depthWrite:false,fog:false});
   vrIntroGlow=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.6),vrIntroGlowMat);
   vrIntroGlow.position.set(0,1.5,-2.72);
   /* rising embers: ~70 points drifting up through the dark, recycled at
@@ -3869,9 +3866,9 @@ function buildVrIntro(){
   var en=70,ep=new Float32Array(en*3);vrIntroEmberSpd=new Float32Array(en);
   for(var ei=0;ei<en;ei++){ep[ei*3]=(Math.random()-0.5)*4.4;ep[ei*3+1]=Math.random()*2.8+0.1;ep[ei*3+2]=-2.6+(Math.random()-0.5)*0.7;vrIntroEmberSpd[ei]=0.12+Math.random()*0.3;}
   var egeo=new THREE.BufferGeometry();egeo.setAttribute('position',new THREE.BufferAttribute(ep,3));
-  vrIntroEmberMat=new THREE.PointsMaterial({color:0xffa040,size:0.03,transparent:true,opacity:0,depthWrite:false});
+  vrIntroEmberMat=new THREE.PointsMaterial({color:0xffa040,size:0.03,transparent:true,opacity:0,depthWrite:false,fog:false});
   vrIntroEmbers=new THREE.Points(egeo,vrIntroEmberMat);
-  vrIntroGroup=new THREE.Group();vrIntroGroup.add(back);vrIntroGroup.add(vrIntroGlow);vrIntroGroup.add(vrIntroEmbers);vrIntroGroup.add(vrIntroPlane);
+  vrIntroGroup=new THREE.Group();vrIntroGroup.add(vrIntroGlow);vrIntroGroup.add(vrIntroEmbers);vrIntroGroup.add(vrIntroPlane);
   vrIntroGroup.visible=false;rig.add(vrIntroGroup);
 }
 var vrIntroSavedBg=null;
